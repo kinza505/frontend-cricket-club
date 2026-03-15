@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { Mail, Lock, ArrowRight, User } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
-import { BASE_URL } from "../utiles/URLs";
 
 const FloatingInput = ({ label, type = "text", icon: Icon, value, onChange, error, name }) => {
   const [isFocused, setIsFocused] = useState(false);
@@ -87,6 +86,7 @@ export default function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [popup, setPopup] = useState({ show: false, message: "", type: "" });
 
   const [showLoader, setShowLoader] = useState(true);
   useEffect(() => {
@@ -113,7 +113,7 @@ export default function LoginPage() {
 
     try {
       setLoading(true);
-      const res = await axios.post(`${BASE_URL}/login`, {
+      const res = await axios.post(`http://localhost:4000/login`, {
         email: form.email,
         password: form.password,
       });
@@ -122,21 +122,62 @@ export default function LoginPage() {
         localStorage.setItem("register", JSON.stringify(res.data.register));
         localStorage.setItem("token", res.data.auth);
       }
+    setPopup({
+  show: true,
+  message: res.data.message || "Login successful",
+  type: "success",
+});
 
-      alert(res.data.message || "Login successful");
+setTimeout(() => {
+  navigate("/");
+}, 2000);
 
-      navigate("/");
     } catch (err) {
-      alert(err.response?.data?.message || "Login failed");
+      setPopup({
+        show: true,
+        message: err.response?.data?.message || "Login failed",
+        type: "error",
+      });
     } finally {
       setLoading(false);
     }
   };
+useEffect(() => {
+  if (popup.show) {
+    const timer = setTimeout(() => {
+      setPopup({ show: false, message: "", type: "" });
+    }, 2500);
+    return () => clearTimeout(timer);
+  }
+}, [popup]);
 
   if (showLoader) return <LoginLoader />;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-black relative font-sans">
+
+{popup.show && (
+  <motion.div
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    exit={{ opacity: 0 }}
+    className="fixed inset-0 flex items-center justify-center z-[300] bg-black/40"
+  >
+    <motion.div
+      initial={{ y: -30, opacity: 0, scale: 0.9 }}
+      animate={{ y: 0, opacity: 1, scale: 1 }}
+      exit={{ y: -30, opacity: 0, scale: 0.9 }}
+      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+      className={`bg-white rounded-xl shadow-xl max-w-xs w-full px-6 py-4 text-center`}
+    >
+      <div className="text-orange-400 font-bold text-lg mb-1">
+        {popup.type === "success" ? "Success!" : "Error!"}
+      </div>
+      <div className="text-black font-medium">{popup.message}</div>
+    </motion.div>
+  </motion.div>
+)}
+
       <motion.div
         className="absolute inset-0 bg-gradient-to-tr from-black via-gray-900 to-black/70"
         initial={{ opacity: 0 }}

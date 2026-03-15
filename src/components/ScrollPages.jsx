@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import vedio2 from "../assets/cricket-1.mp4";
 import vedio3 from "../assets/cricket-22.mp4";
 import vedio5 from "../assets/football1.mp4";
@@ -10,11 +11,12 @@ import vedio9 from "../assets/badmintom-1.mp4";
 import vedio10 from "../assets/badminton-3.mp4";
 import vedio11 from "../assets/cricket-12.mp4";
 
-import { 
-    X, ChevronRight, ChevronLeft, Target, Shield, Zap, 
-    Lock, Play, Pause, Trophy, Activity, Award, 
-    Volume2, VolumeX 
+import {
+    X, ChevronRight, ChevronLeft, Target, Shield, Zap,
+    Lock, Play, Pause, Trophy, Activity, Award,
+    Volume2, VolumeX
 } from "lucide-react";
+
 
 const sportsContent = [
     {
@@ -24,7 +26,7 @@ const sportsContent = [
         info: "Cricket improves endurance, hand-eye coordination, and team spirit.",
         benefits: ["Full Body Workout", "Strategic Thinking", "High Agility"],
         start: "09:00", end: "10:30",
-        mainVideo: vedio2, 
+        mainVideo: vedio2,
         galleryVideos: [
             vedio3,
             vedio11,
@@ -72,6 +74,7 @@ const ExploreModal = ({ sport, onClose, isMuted, setIsMuted }) => {
     const [isPlaying, setIsPlaying] = useState(true);
     const [bookingNotice, setBookingNotice] = useState(false);
     const videoRef = useRef(null);
+    const navigate = useNavigate();
 
     const togglePlay = () => {
         if (videoRef.current) {
@@ -85,27 +88,27 @@ const ExploreModal = ({ sport, onClose, isMuted, setIsMuted }) => {
         setCurrentVid((prev) => (prev + 1) % sport.galleryVideos.length);
         setIsPlaying(true);
     };
-    
+
     const prevVid = () => {
         setCurrentVid((prev) => (prev === 0 ? sport.galleryVideos.length - 1 : prev - 1));
         setIsPlaying(true);
     };
 
-const checkTime = () => {
-    const now = new Date();
-    const current = now.getHours() * 60 + now.getMinutes();
-    const [sH, sM] = sport.start.split(':').map(Number);
-    const [eH, eM] = sport.end.split(':').map(Number);
-    const start = sH * 60 + sM;
-    const end = eH * 60 + eM;
+    const checkTime = () => {
+        const now = new Date();
+        const current = now.getHours() * 60 + now.getMinutes();
+        const [sH, sM] = sport.start.split(':').map(Number);
+        const [eH, eM] = sport.end.split(':').map(Number);
+        const start = sH * 60 + sM;
+        const end = eH * 60 + eM;
 
-    if (current >= start && current <= end) {
-        navigate("/booking");
-    } else {
-        setBookingNotice(true);
-        setTimeout(() => setBookingNotice(false), 4000);
-    }
-};
+        if (current >= start && current <= end) {
+            navigate("/booking");
+        } else {
+            setBookingNotice(true);
+            setTimeout(() => setBookingNotice(false), 4000);
+        }
+    };
 
     return (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex items-center justify-center p-6">
@@ -113,20 +116,20 @@ const checkTime = () => {
             <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                 <div className="relative rounded-[2rem] overflow-hidden h-[400px] md:h-[500px] border border-white/10 shadow-2xl bg-zinc-900">
                     <AnimatePresence mode="wait">
-                        <motion.video 
-                            key={currentVid} 
-                            ref={videoRef} 
-                            src={sport.galleryVideos[currentVid]} 
-                            autoPlay 
-                            loop 
+                        <motion.video
+                            key={currentVid}
+                            ref={videoRef}
+                            src={sport.galleryVideos[currentVid]}
+                            autoPlay
+                            loop
                             muted={isMuted}
-                            className="w-full h-full object-cover" 
-                            initial={{ opacity: 0 }} 
-                            animate={{ opacity: 1 }} 
-                            exit={{ opacity: 0 }} 
+                            className="w-full h-full object-cover"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
                         />
                     </AnimatePresence>
-                    
+
                     <div className="absolute bottom-6 left-6 flex items-center gap-4 z-20">
                         <button onClick={togglePlay} className="bg-orange-400 text-black p-3 rounded-full hover:bg-white transition-all">
                             {isPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" />}
@@ -157,7 +160,23 @@ const checkTime = () => {
                         </div>
                     </div>
                     <div className="relative pt-4">
-                        <button onClick={checkTime} className="w-full bg-orange-400 text-black py-5 rounded-2xl font-black uppercase tracking-widest hover:bg-white transition-all shadow-xl shadow-orange-400/20">Book a Session</button>
+                        <button
+                            onClick={checkTime}
+                            className="w-full bg-orange-400 text-black py-5 rounded-2xl font-black uppercase tracking-widest hover:bg-white transition-all shadow-xl shadow-orange-400/20"
+                        >
+                            Book a Session
+                        </button>
+
+                        {bookingNotice && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0 }}
+                                className="absolute -bottom-16 left-0 w-full bg-red-600 text-white text-sm py-3 rounded-xl text-center shadow-lg"
+                            >
+                                Slot is currently closed. Please come during {sport.start} - {sport.end}
+                            </motion.div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -168,8 +187,8 @@ const checkTime = () => {
 const Section = ({ sport, index, onExplore, isMuted, setIsMuted }) => (
     <section className="sticky top-0 h-screen w-full flex items-center justify-center bg-black overflow-hidden">
         <div className={`relative w-[96%] h-[92vh] rounded-[2.5rem] md:rounded-[3.5rem] overflow-hidden shadow-2xl border border-white/10 ${sport.color} ${sport.text}`}>
-            
-            <button 
+
+            <button
                 onClick={() => setIsMuted(!isMuted)}
                 className="absolute top-10 right-10 z-50 bg-black/30 backdrop-blur-xl p-4 rounded-full border border-white/20 text-white hover:bg-orange-400 transition-all shadow-2xl"
             >
@@ -209,11 +228,11 @@ export default function SportsDashboard() {
         <main className="bg-black text-white font-sans selection:bg-orange-400">
             <AnimatePresence>
                 {selectedSport && (
-                    <ExploreModal 
-                        sport={selectedSport} 
+                    <ExploreModal
+                        sport={selectedSport}
                         isMuted={isMuted}
                         setIsMuted={setIsMuted}
-                        onClose={() => setSelectedSport(null)} 
+                        onClose={() => setSelectedSport(null)}
                     />
                 )}
             </AnimatePresence>
@@ -242,13 +261,13 @@ export default function SportsDashboard() {
 
             <div className="relative">
                 {sportsContent.map((sport, index) => (
-                    <Section 
-                        key={sport.id} 
-                        sport={sport} 
-                        index={index} 
-                        isMuted={isMuted} 
-                        setIsMuted={setIsMuted} 
-                        onExplore={setSelectedSport} 
+                    <Section
+                        key={sport.id}
+                        sport={sport}
+                        index={index}
+                        isMuted={isMuted}
+                        setIsMuted={setIsMuted}
+                        onExplore={setSelectedSport}
                     />
                 ))}
             </div>

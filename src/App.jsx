@@ -1,16 +1,16 @@
 import { Routes, Route, Outlet } from "react-router-dom"; 
-import Nav from "./Layout/Nav";
-import Footer from './Layout/Footer';
-import Home from "./Pages/Home";
-import Services from './Pages/Services';
-import Booking from "./Pages/SportsBooking"; 
-import Contact from './Pages/Contact';
-import Registration from './components/Registration';
-import Login from './components/Login';
+import Nav from "./Layout/Nav.jsx";
+import Footer from './Layout/Footer.jsx';
+import Home from "./Pages/Home.jsx";
+import Services from './Pages/Services.jsx';
+import Booking from "./Pages/SportsBooking.jsx"; 
+import Contact from './Pages/Contact.jsx';
+import Registration from './components/Registration.jsx';
+import Login from './components/Login.jsx';
 import './app.css';
-import About from "./Pages/About";
-import AdminDashboard from "./Pages/AdminDashboard";
-import Whatsapp from "./components/Whatsapp";
+import About from "./Pages/About.jsx";
+import AdminDashboard from "./Pages/AdminDashboard.jsx";
+import Whatsapp from "./components/Whatsapp.jsx";
 import './index.css';
 function App() {
 

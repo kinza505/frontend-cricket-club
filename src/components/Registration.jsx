@@ -1,51 +1,35 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { BASE_URL } from "../utiles/URLs";
-import {
-  User,
-  Mail,
-  Phone,
-  Lock,
-  ChevronDown
-} from "lucide-react";
+import { User, Mail, Phone, Lock, ChevronDown } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import bgVideo from "../assets/bg.mp4";
 
-const SuccessPopup = () => (
-  <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[9999]">
+const Popup = ({ type, message, onClose }) => (
+  <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[9999]">
     <motion.div
-      initial={{ scale: 0.6, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      className="bg-black border border-orange-500 rounded-3xl px-10 py-8 text-center shadow-[0_0_40px_rgba(251,146,60,0.3)]"
+      initial={{ y: -30, opacity: 0, scale: 0.9 }}
+      animate={{ y: 0, opacity: 1, scale: 1 }}
+      exit={{ y: -30, opacity: 0, scale: 0.9 }}
+      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+      className={`bg-white rounded-xl shadow-xl max-w-xs w-full px-6 py-4 text-center border-2
+        ${type === "success" ? "border-orange-400" : "border-red-500"}`}
     >
-      <h2 className="text-2xl font-bold text-orange-400 mb-2">
-        Registration Successful 🎉
-      </h2>
-      <p className="text-gray-400 text-sm">Redirecting to login...</p>
+      <div className={`font-bold text-lg mb-1 ${type === "success" ? "text-orange-400" : "text-red-500"}`}>
+        {type === "success" ? "Success!" : "Error!"}
+      </div>
+      <div className="text-black font-medium">{message}</div>
     </motion.div>
   </div>
 );
 
-const FloatingInput = ({
-  label,
-  type = "text",
-  icon: Icon,
-  value,
-  onChange,
-  name,
-  error
-}) => {
+const FloatingInput = ({ label, type = "text", icon: Icon, value, onChange, name, error }) => {
   const [isFocused, setIsFocused] = useState(false);
 
   return (
     <div className="relative mb-6">
       <div
         className={`absolute left-4 top-1/2 -translate-y-1/2 z-10 ${
-          error
-            ? "text-red-500"
-            : isFocused
-            ? "text-orange-400"
-            : "text-gray-500"
+          error ? "text-red-500" : isFocused ? "text-orange-400" : "text-gray-500"
         }`}
       >
         <Icon size={18} />
@@ -90,27 +74,26 @@ const FloatingInput = ({
 export default function RegistrationPage() {
   const containerRef = useRef(null);
   const navigate = useNavigate();
+  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start start", "end end"] });
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"]
-  });
-
-  const [form, setForm] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    password: ""
-  });
-
+  const [form, setForm] = useState({ fullName: "", email: "", phone: "", password: "" });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+
+  // Popup state with timer
+  const [popup, setPopup] = useState({ show: false, type: "", message: "" });
 
   useEffect(() => {
     const auth = localStorage.getItem("register");
     if (auth) navigate("/");
   }, [navigate]);
+
+  useEffect(() => {
+    if (popup.show) {
+      const timer = setTimeout(() => setPopup({ show: false, type: "", message: "" }), 2500);
+      return () => clearTimeout(timer);
+    }
+  }, [popup.show]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -118,18 +101,12 @@ export default function RegistrationPage() {
 
     if (name === "fullName") {
       if (!/^[a-zA-Z\s]*$/.test(value)) return;
-      if (value.length > 0) {
-        newValue =
-          value.charAt(0).toUpperCase() +
-          value.slice(1).toLowerCase();
-      }
+      if (value.length > 0) newValue = value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
     }
-
     if (name === "email") {
       newValue = value.toLowerCase();
       if (!/^[a-z0-9.@_]*$/.test(newValue)) return;
     }
-
     if (name === "phone") {
       if (!/^[0-9]*$/.test(value)) return;
     }
@@ -141,38 +118,40 @@ export default function RegistrationPage() {
   const handleRegister = async (e) => {
     e.preventDefault();
     const newErrors = {};
-
     if (!form.fullName.trim()) newErrors.fullName = "Full name required";
     if (!form.email.trim()) newErrors.email = "Email required";
     if (!form.phone.trim()) newErrors.phone = "Phone required";
-    if (!form.password || form.password.length < 6)
-      newErrors.password = "Password min 6 chars";
+    if (!form.password || form.password.length < 6) newErrors.password = "Password min 6 chars";
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
+      setPopup({ show: true, type: "error", message: "Please fill all fields correctly." });
       return;
     }
 
     setLoading(true);
 
     try {
-      const res = await fetch(`${BASE_URL}/register`, {
+      const res = await fetch(`http://localhost:4000/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form)
       });
-
       const result = await res.json();
 
       if (res.ok && result.auth) {
         localStorage.setItem("register", JSON.stringify(result.user));
         localStorage.setItem("token", result.auth);
 
-        setShowSuccess(true);
-        setTimeout(() => navigate("/login"), 1500);
+        setPopup({ show: true, type: "success", message: "Registration successful! Redirecting..." });
+
+        // redirect after popup hides
+        setTimeout(() => navigate("/login"), 2500);
+      } else {
+        setPopup({ show: true, type: "error", message: result.message || "Registration failed." });
       }
     } catch (error) {
-      alert("Server error.");
+      setPopup({ show: true, type: "error", message: "Server error." });
     } finally {
       setLoading(false);
     }
@@ -182,18 +161,11 @@ export default function RegistrationPage() {
 
   return (
     <>
-      {showSuccess && <SuccessPopup />}
+      {popup.show && <Popup type={popup.type} message={popup.message} />}
 
       <div ref={containerRef} className="bg-black min-h-[180vh] relative">
-
         <div className="sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover opacity-50"
-          >
+          <video autoPlay loop muted playsInline className="w-full h-full object-cover opacity-50">
             <source src={bgVideo} type="video/mp4" />
           </video>
 
@@ -203,9 +175,7 @@ export default function RegistrationPage() {
             transition={{ repeat: Infinity, duration: 1.5 }}
             className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center text-orange-500"
           >
-            <span className="text-xs tracking-widest uppercase mb-2">
-              Scroll Down
-            </span>
+            <span className="text-xs tracking-widest uppercase mb-2">Scroll Down</span>
             <ChevronDown size={30} />
           </motion.div>
         </div>

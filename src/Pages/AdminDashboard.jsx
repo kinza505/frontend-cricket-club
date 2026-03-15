@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { BASE_URL } from '../utiles/URLs';
 
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -17,7 +16,7 @@ const AdminDashboard = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`${BASE_URL}/stadium/admin/bookings`);
+      const res = await axios.get(`http://localhost:4000/stadium/admin/bookings`);
       setData(res.data);
     } catch (err) {
       console.log("Error fetching bookings:", err.message);
@@ -95,9 +94,8 @@ const AdminDashboard = () => {
       >
         <div className="mb-10 px-2">
           <h1 className="text-3xl font-black text-orange-500 italic tracking-tighter uppercase">
-            ARENA<span className="text-white not-italic font-light">PRO</span>
+            STAR SPORT<span className="text-white not-italic font-light">CLUB</span>
           </h1>
-          <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-[0.2em]">Management Suite</p>
         </div>
 
         <nav className="flex-1">
@@ -273,3 +271,7 @@ const AdminDashboard = () => {
 };
 
 export default AdminDashboard;
+
+
+
+

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BASE_URL } from "../utiles/URLs";
 import {
   Send,
   Phone,
@@ -35,6 +34,7 @@ export default function Contact() {
     email: /^[A-Za-z0-9_@.]+$/,
   };
 
+  // Initial animation steps
   useEffect(() => {
     const timer1 = setTimeout(() => setStep("welcome"), 2000);
     const timer2 = setTimeout(() => setStep("opening"), 4000);
@@ -44,6 +44,22 @@ export default function Contact() {
       clearTimeout(timer2);
     };
   }, []);
+
+  // Auto hide success message after 2 seconds
+  useEffect(() => {
+    if (showSuccess) {
+      const timer = setTimeout(() => setShowSuccess(false), 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [showSuccess]);
+
+  // Auto hide error message after 2 seconds
+  useEffect(() => {
+    if (showError) {
+      const timer = setTimeout(() => setShowError(false), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [showError]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -59,51 +75,52 @@ export default function Contact() {
       if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
-const handleSubmit = async (e) => {
-  e.preventDefault();
 
-  if (!form.fullName || !form.email || !form.subject || !form.message) {
-    setErrorMessage("Please fill all fields before submitting!");
-    setShowError(true);
-    return;
-  }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  setLoading(true);
-  try {
-    const res = await fetch(`${BASE_URL}/contact`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fullName: form.fullName,
-        email: form.email,
-        subject: form.subject,
-        message: form.message,
-      }),
-    });
-
-    const result = await res.json();
-
-    if (res.status === 409) {
-      setErrorMessage("This email is already used to submit a contact.");
+    if (!form.fullName || !form.email || !form.subject || !form.message) {
+      setErrorMessage("Please fill all fields before submitting!");
       setShowError(true);
-    } else if (result.success) {
-      setForm({ fullName: "", email: "", subject: "", message: "" });
-      setShowSuccess(true);
-    } else {
-      setErrorMessage(result.message || "Error submitting form");
-      setShowError(true);
+      return;
     }
-  } catch (err) {
-    setErrorMessage("Server error. Check backend.");
-    setShowError(true);
-  } finally {
-    setLoading(false);
-  }
-};
+
+    setLoading(true);
+    try {
+      const res = await fetch(`http://localhost:4000/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: form.fullName,
+          email: form.email,
+          subject: form.subject,
+          message: form.message,
+        }),
+      });
+
+      const result = await res.json();
+
+      if (res.status === 409) {
+        setErrorMessage("This email is already used to submit a contact.");
+        setShowError(true);
+      } else if (result.success) {
+        setForm({ fullName: "", email: "", subject: "", message: "" });
+        setShowSuccess(true);
+      } else {
+        setErrorMessage(result.message || "Error submitting form");
+        setShowError(true);
+      }
+    } catch (err) {
+      setErrorMessage("Server error. Check backend.");
+      setShowError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="relative min-h-screen w-full bg-black overflow-hidden font-sans">
-
+      {/* Brand Animation */}
       <AnimatePresence>
         {step === "brand" && (
           <motion.div
@@ -126,6 +143,7 @@ const handleSubmit = async (e) => {
         )}
       </AnimatePresence>
 
+      {/* Welcome & Opening animation */}
       <AnimatePresence>
         {(step === "welcome" || step === "opening") && (
           <div className="fixed inset-0 z-[100] flex flex-col pointer-events-none">
@@ -154,6 +172,7 @@ const handleSubmit = async (e) => {
         )}
       </AnimatePresence>
 
+      {/* Main Content */}
       <div className="relative w-full h-screen flex items-center justify-center p-4">
         <div className="absolute inset-0 z-0">
           <video
@@ -163,14 +182,12 @@ const handleSubmit = async (e) => {
             playsInline
             className="w-full h-full object-cover opacity-50"
           >
-            <source
-              src="./src/assets/bg.mp4"
-              type="video/mp4"
-            />
+            <source src="./src/assets/bg.mp4" type="video/mp4" />
           </video>
           <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black" />
         </div>
 
+        {/* Contact Card */}
         <AnimatePresence>
           {step === "opening" && (
             <motion.div
@@ -179,6 +196,7 @@ const handleSubmit = async (e) => {
               transition={{ delay: 0.5, duration: 1, ease: [0.16, 1, 0.3, 1] }}
               className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 bg-black/80 backdrop-blur-3xl rounded-[3rem] border border-white/10 overflow-hidden shadow-[0_0_60px_rgba(251,146,60,0.2)]"
             >
+              {/* Left info panel */}
               <div className="p-8 md:p-12 bg-orange-400 text-black flex flex-col justify-center">
                 <h3 className="text-5xl font-black italic uppercase leading-none mb-6">
                   Connect <br /> With Us.
@@ -200,13 +218,12 @@ const handleSubmit = async (e) => {
                     <div className="bg-black text-white p-3 rounded-2xl">
                       <MapPin size={24} />
                     </div>
-                    <p className="font-black text-lg">
-                    Star Sport Club, Gujranwala
-                    </p>
+                    <p className="font-black text-lg">Star Sport Club, Gujranwala</p>
                   </div>
                 </div>
               </div>
 
+              {/* Right form panel */}
               <div className="p-8 md:p-12">
                 <form className="space-y-6" onSubmit={handleSubmit}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -269,6 +286,7 @@ const handleSubmit = async (e) => {
           )}
         </AnimatePresence>
 
+        {/* Success Notification */}
         <AnimatePresence>
           {showSuccess && (
             <motion.div
@@ -298,6 +316,7 @@ const handleSubmit = async (e) => {
           )}
         </AnimatePresence>
 
+        {/* Error Notification */}
         <AnimatePresence>
           {showError && (
             <motion.div

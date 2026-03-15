@@ -2,7 +2,6 @@ import React, { useState, useRef , useEffect  } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, MapPin, AlertCircle, Info, Users, Clock, Lock } from 'lucide-react';
 import logo from "../assets/vocture.png";
-import { BASE_URL } from '../utiles/URLs';
 
 const countries = [
   { name: 'Pakistan', code: '+92', flag: '🇵🇰' },
@@ -115,11 +114,11 @@ const BookingPage = () => {
 
   const fetchSeats = async () => {
     try {
-      const response = await fetch(`${BASE_URL}/available-seats`);
+      const response = await fetch(` http://localhost:4000/available-seats`);
       const data = await response.json();
       setAvailableSeats(data);
     } catch (error) {
-      console.error("Seats load nahi ho sakein:", error);
+      console.error("Seats could not be loaded:", error);
     }
   };
 
@@ -157,11 +156,11 @@ const BookingPage = () => {
         
         setStep(4);
       } else {
-        showAlert(result.message || "Booking fail ho gayi.");
+        showAlert(result.message || "Booking failed. Please try again.");
       }
     } catch (error) {
       console.error("Error:", error);
-      showAlert("Server se connect nahi ho saka.");
+      showAlert("You are not connect to the Server. Please try again later.");
     }
   };
 
