@@ -16,7 +16,7 @@ const AdminDashboard = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`https://stadium-backend.vercel.app/stadium/admin/bookings`);
+      const res = await axios.get(`http://localhost:4000/stadium/admin/bookings`);
       setData(res.data);
     } catch (err) {
       console.log("Error fetching bookings:", err.message);
