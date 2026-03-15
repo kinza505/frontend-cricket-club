@@ -7,7 +7,7 @@ import Booking from "./Pages/SportsBooking.jsx";
 import Contact from './Pages/Contact.jsx';
 import Registration from './components/Registration.jsx';
 import Login from './components/Login.jsx';
-import './app.css';
+import './App.css';
 import About from "./Pages/About.jsx";
 import AdminDashboard from "./Pages/AdminDashboard.jsx";
 import Whatsapp from "./components/Whatsapp.jsx";
