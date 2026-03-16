@@ -87,7 +87,7 @@ export default function Contact() {
 
     setLoading(true);
     try {
-      const res = await fetch(`http://stadium-backend-8vd6.vercel.app/contact`, {
+      const res = await fetch(`http://localhost:4000/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
