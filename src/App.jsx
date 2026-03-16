@@ -7,13 +7,17 @@ import Booking from "./Pages/SportsBooking.jsx";
 import Contact from './Pages/Contact.jsx';
 import Registration from './components/Registration.jsx';
 import Login from './components/Login.jsx';
-import './App.css';
 import About from "./Pages/About.jsx";
 import AdminDashboard from "./Pages/AdminDashboard.jsx";
 import Whatsapp from "./components/Whatsapp.jsx";
+
+// CSS imports
 import './index.css';
+import './App.css';
+
 function App() {
 
+  // Layout component for pages with Nav + Footer + Whatsapp
   const LayoutWithNavAndFooter = () => {
     return (
       <>
@@ -26,22 +30,21 @@ function App() {
   };
   
   return (
-    <>
-      <Routes>
-        <Route element={<LayoutWithNavAndFooter />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/booking" element={<Booking />} />
-          <Route path="/about" element={<About />} />
-        </Route>
+    <Routes>
+      {/* Routes that use the Layout */}
+      <Route element={<LayoutWithNavAndFooter />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/services" element={<Services />} />
+        <Route path="/booking" element={<Booking />} />
+        <Route path="/about" element={<About />} />
+      </Route>
 
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/register" element={<Registration />} />
-        <Route path="/login" element={<Login />} />
-
-        <Route path="/admin" element={<AdminDashboard />} />
-      </Routes>
-    </>
+      {/* Routes without Nav/Footer */}
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/register" element={<Registration />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/admin" element={<AdminDashboard />} />
+    </Routes>
   );
 }
 
