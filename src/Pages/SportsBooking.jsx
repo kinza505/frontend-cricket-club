@@ -15,7 +15,7 @@ const countries = [
 
 const BookingPage = () => {
 
-  // const TEST_MODE = true;
+  const TEST_MODE = true;
 
   const ticketRef = useRef(null);
   const [selectedSport, setSelectedSport] = useState(null);
@@ -49,7 +49,7 @@ const BookingPage = () => {
 
   const isSlotOpen = (sportId) => {
 
-    //  if (TEST_MODE) return true;
+     if (TEST_MODE) return true;
 
     const now = new Date();
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
@@ -112,57 +112,55 @@ const BookingPage = () => {
 
   const isPaymentValid = formData.accName.trim().length > 2 && formData.accNumber.trim().length > 5;
 
-  const fetchSeats = async () => {
-    try {
-      const response = await fetch(` http://localhost:4000/available-seats`);
-      const data = await response.json();
-      setAvailableSeats(data);
-    } catch (error) {
-      console.error("Seats could not be loaded:", error);
-    }
-  };
+const fetchSeats = async () => {
+  try {
+    const response = await fetch("http://localhost:4000/available-seats");
+    const data = await response.json();
+    setAvailableSeats(data);
+  } catch (error) {
+    console.error("Seats could not be loaded:", error);
+  }
+};
 
   useEffect(() => {
     fetchSeats();
   }, []);
 
-  const submitBooking = async () => {
-    const randomLetter = String.fromCharCode(65 + Math.floor(Math.random() * 4));
-    const randomNumber = Math.floor(100 + Math.random() * 900);
-    const generatedSeat = `${selectedSport.code}-${randomLetter}${randomNumber}`;
+ const submitBooking = async () => {
+  const randomLetter = String.fromCharCode(65 + Math.floor(Math.random() * 4));
+  const randomNumber = Math.floor(100 + Math.random() * 900);
+  const generatedSeat = `${selectedSport.code}-${randomLetter}${randomNumber}`;
 
-    const finalData = {
-      ...formData,
-      seatNumber: generatedSeat,
-      countryCode: selectedCountry.code,
-      sportName: selectedSport.name,
-      price: selectedSport.price,
-      paymentMethod: paymentMethod,
-    };
-
-    try {
-      const response = await fetch(`${BASE_URL}/bookings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(finalData)
-      });
-
-      const result = await response.json();
-
-      if (response.ok) {
-        setFormData(prev => ({ ...prev, seatNumber: generatedSeat }));
-
-        await fetchSeats(); 
-        
-        setStep(4);
-      } else {
-        showAlert(result.message || "Booking failed. Please try again.");
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      showAlert("You are not connect to the Server. Please try again later.");
-    }
+  const finalData = {
+    ...formData,
+    seatNumber: generatedSeat,
+    countryCode: selectedCountry.code,
+    sportName: selectedSport.name,
+    price: selectedSport.price,
+    paymentMethod: paymentMethod,
   };
+
+  try {
+    const response = await fetch(`http://localhost:4000/bookings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(finalData)
+    });
+
+    const result = await response.json();
+
+    if (response.ok) {
+      setFormData(prev => ({ ...prev, seatNumber: generatedSeat }));
+      await fetchSeats();
+      setStep(4);
+    } else {
+      showAlert(result.message || "Booking failed.");
+    }
+  } catch (error) {
+    console.error("Error:", error);
+    showAlert("Server connection error!");
+  }
+};
 
   
   return (
@@ -420,7 +418,7 @@ const BookingPage = () => {
               >Done
               </button>
             </div>
-          </motion.div>
+          </motion.div>  
         )}
       </AnimatePresence>
     </div>
